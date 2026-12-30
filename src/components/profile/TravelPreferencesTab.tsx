@@ -161,6 +161,8 @@ export const TravelPreferencesTab: React.FC<TravelPreferencesTabProps> = ({
         showAlert('success', 'Profile created successfully');
       }
     } catch (err: any) {
+      // Log field-level validation errors (err.message) since getUserMessage() is generic
+      console.error('Travel preferences save failed:', err?.message || err, err?.details);
       const errorMessage = isTravelPreferencesError(err)
         ? err.getUserMessage()
         : 'Failed to save profile. Please try again.';

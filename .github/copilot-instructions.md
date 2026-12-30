@@ -754,4 +754,21 @@ These short rules help get consistent, reviewable outputs from AI assistants. Fo
 - Claiming Phase 3 was needed for Mux video ads without reading `VideoFeedPage.tsx`
 - Describing a cloud function as PostgreSQL/Prisma-based without reading `itinerariesRpc.ts`
 
+---
+
+## Agent Memory System
+
+This repo uses `.github/memory/` to persist knowledge across sessions.
+
+**At the start of EVERY session:**
+1. Read `.github/memory/patterns-discovered.md` — known patterns, anti-patterns, and gotchas for this project
+2. Skim `.github/memory/session-notes.md` — recent context and decisions
+
+**During / after work:**
+1. Append to `session-notes.md` with date, what changed, and why (newest entry at top)
+2. Add to `patterns-discovered.md` when you discover a new reusable pattern or anti-pattern
+3. Use `scratch/working-notes.md` for temporary in-progress notes — clear it at the start of each new session
+
+**If you skip reading the memory files, you will repeat mistakes that are already documented.**
+
 **If you violate this rule, you waste the user's time and erode trust. Read the code. NO EXCEPTIONS.**
