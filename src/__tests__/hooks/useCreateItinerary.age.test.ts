@@ -19,6 +19,13 @@ jest.mock('../../config/firebaseConfig');
 
 const mockHttpsCallable = httpsCallable as jest.MockedFunction<typeof httpsCallable>;
 
+const expectedAgeFor = (year: number, month: number, day: number): number => {
+  const today = new Date();
+  const hadBirthday =
+    today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
+  return today.getFullYear() - year - (hadBirthday ? 0 : 1);
+};
+
 describe('useCreateItinerary - Age Field Payload Validation (RN)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -100,9 +107,7 @@ describe('useCreateItinerary - Age Field Payload Validation (RN)', () => {
       })
     );
 
-    // Verify age is calculated correctly (~35 for someone born in 1990)
-    expect(userAge).toBeGreaterThanOrEqual(34);
-    expect(userAge).toBeLessThanOrEqual(35);
+    expect(userAge).toBe(expectedAgeFor(1990, 5, 15));
   });
 
   it('should default age to 0 when dob is invalid', async () => {
@@ -266,7 +271,6 @@ describe('useCreateItinerary - Age Field Payload Validation (RN)', () => {
       })
     );
 
-    expect(userAge).toBeGreaterThanOrEqual(29);
-    expect(userAge).toBeLessThanOrEqual(30);
+    expect(userAge).toBe(expectedAgeFor(1995, 8, 20));
   });
 });
