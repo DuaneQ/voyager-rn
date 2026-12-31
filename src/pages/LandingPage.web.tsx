@@ -391,10 +391,19 @@ const LANDING_CSS = `
   align-items: center;
   text-decoration: none;
 }
+.lp-store-badge-google {
+  height: 46px;
+  overflow: hidden;
+}
 .lp-store-badge-link img {
   display: block;
   height: 46px;
   width: auto;
+}
+/* The Google badge PNG has transparent top/bottom padding; enlarge it inside the clipped row to match visible badge height. */
+.lp-store-badge-google img {
+  height: 68.5px;
+  transform: translateX(-6.35%);
 }
 
 /* ─── UGC VIDEO ─── */
@@ -799,6 +808,34 @@ const LANDING_CSS = `
 }
 .lp-faq-item.open .lp-faq-a { display: block; }
 
+/* ─── ACCOUNT DELETION ─── */
+.lp-account-deletion {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 24px 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.lp-account-deletion-content {
+  text-align: center;
+}
+.lp-account-deletion h2 {
+  margin-bottom: 8px;
+  color: var(--white);
+  font-size: 18px;
+}
+.lp-account-deletion p {
+  max-width: 680px;
+  margin: 0 auto 8px;
+  color: #b0bec5;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.lp-account-deletion a {
+  color: #90caf9;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 /* ─── FOOTER ─── */
 .lp-footer {
   background: var(--navy);
@@ -831,6 +868,12 @@ const LANDING_CSS = `
   padding: 0;
 }
 .lp-footer-links button:hover { color: #b0bec5; }
+.lp-footer-links a {
+  color: #78909c;
+  font-size: 14.1px;
+  text-decoration: none;
+}
+.lp-footer-links a:hover { color: #b0bec5; }
 .lp-footer-copy { font-size: 13.2px; color: #455a64; margin: 0; }
 .lp-footer-store-row {
   display: flex;
@@ -922,6 +965,8 @@ const LANDING_CSS = `
   .lp-hero-microcopy .check { font-size: 13px; }
   .lp-store-badges { justify-content: center; }
   .lp-store-badge-link img { height: 40px; }
+  .lp-store-badge-google { height: 40px; }
+  .lp-store-badge-google img { height: 59.5px; }
   .lp-sticky-bar { padding: 10px 12px; gap: 8px; flex-wrap: nowrap; }
   .lp-sticky-bar span { font-size: 13px; flex: 1; }
   .lp-sticky-bar-btn { padding: 8px 16px; font-size: 13px; }
@@ -953,6 +998,7 @@ const LANDING_CSS = `
   .lp-faq-a { font-size: 14px; padding: 0 18px 16px; }
   .lp-footer-logo { font-size: 22px; }
   .lp-footer-links button { font-size: 13px; }
+  .lp-footer-links a { font-size: 13px; }
   .lp-footer-copy { font-size: 11px; }
   .lp-top-marquee-item { font-size: 12px; }
   .lp-ticker-item { font-size: 13px; }
@@ -973,16 +1019,28 @@ const LANDING_CSS = `
   .lp-hero { padding: 28px 0 24px; }
   .lp-sticky-bar span { font-size: 12px; }
   .lp-sticky-bar-btn { padding: 8px 14px; font-size: 12px; }
+  .lp-store-badges,
+  .lp-footer-store-row {
+    flex-direction: column;
+    align-items: flex-start;
+    width: max-content;
+    max-width: 100%;
+  }
+  .lp-footer-store-row { margin-inline: auto; }
 }
 `;
 
 const injectCSS = () => {
   if (typeof document === 'undefined') return;
-  if (document.getElementById('lp-styles')) return;
-  const style = document.createElement('style');
-  style.id = 'lp-styles';
-  style.textContent = LANDING_CSS;
-  document.head.appendChild(style);
+  let style = document.getElementById('lp-styles') as HTMLStyleElement | null;
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'lp-styles';
+    document.head.appendChild(style);
+  }
+  if (style.textContent !== LANDING_CSS) {
+    style.textContent = LANDING_CSS;
+  }
 };
 
 // ── Data ────────────────────────────────────────────────────────────────
@@ -1033,7 +1091,11 @@ export const LandingPage: React.FC = () => {
     injectCSS();
     injectSEOMetaTags();
     logEvent('landing_page_view');
-    const timer = setTimeout(() => setShowStickyBar(true), 10000);
+    const timer = setTimeout(() => {
+      if (window.location.hash !== '#account-deletion') {
+        setShowStickyBar(true);
+      }
+    }, 10000);
 
     // Create portal container and override body styles
     const portal = document.createElement('div');
@@ -1064,6 +1126,23 @@ export const LandingPage: React.FC = () => {
       if (rnRoot) rnRoot.style.display = '';
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const scrollToDeletionSection = () => {
+      if (window.location.hash !== '#account-deletion') return;
+      setShowStickyBar(false);
+      window.requestAnimationFrame(() => {
+        document.getElementById('account-deletion')?.scrollIntoView();
+      });
+    };
+
+    window.addEventListener('hashchange', scrollToDeletionSection);
+    scrollToDeletionSection();
+
+    return () => window.removeEventListener('hashchange', scrollToDeletionSection);
+  }, [portalContainer]);
 
   const handleGetStarted = useCallback((cta?: string) => {
     logEvent('landing_cta_click', { cta: cta ?? 'hero' });
@@ -1207,7 +1286,7 @@ export const LandingPage: React.FC = () => {
                     <img src={APP_STORE_BADGE_URL} alt="Download on the App Store" loading="lazy" />
                   </a>
                   <a
-                    className="lp-store-badge-link"
+                    className="lp-store-badge-link lp-store-badge-google"
                     href={ANDROID_STORE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -1391,7 +1470,28 @@ export const LandingPage: React.FC = () => {
               <button onClick={() => setShowTermsModal(true)}>Terms of Service</button>
               <button onClick={() => setShowSafetyModal(true)}>Safety Guidelines</button>
               <button onClick={() => setShowCookieModal(true)}>Cookie Policy</button>
+              <a href="#account-deletion">Account deletion</a>
             </div>
+            <section
+              id="account-deletion"
+              className="lp-account-deletion"
+              aria-labelledby="account-deletion-heading"
+            >
+              <div className="lp-account-deletion-content">
+                <h2 id="account-deletion-heading">Request account deletion</h2>
+                <p>
+                  Delete your account in the app from Profile → Delete Account, or email{' '}
+                  <a href="mailto:support@travalpass.com?subject=TravalPass%20Account%20Deletion%20Request">
+                    support@travalpass.com
+                  </a>{' '}
+                  to request deletion without the app.
+                </p>
+                <p>
+                  We may retain certain information for legal compliance, fraud prevention, and legitimate
+                  business purposes for up to 7 years.
+                </p>
+              </div>
+            </section>
             <div className="lp-footer-store-row" aria-label="Mobile app store links">
               <a
                 className="lp-store-badge-link"
@@ -1403,7 +1503,7 @@ export const LandingPage: React.FC = () => {
                 <img src={APP_STORE_BADGE_URL} alt="Download on the App Store" loading="lazy" />
               </a>
               <a
-                className="lp-store-badge-link"
+                className="lp-store-badge-link lp-store-badge-google"
                 href={ANDROID_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"

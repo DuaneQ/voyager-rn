@@ -1,0 +1,4 @@
+# Scratch files are temporary working notes for the current session.
+# They may not be committed or reviewed.
+*.tmp
+*.draft

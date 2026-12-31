@@ -25,7 +25,9 @@ export const VALIDATION_RULES = {
   PROFILE_NAME: {
     MIN_LENGTH: 1,
     MAX_LENGTH: 50,
-    PATTERN: /^[a-zA-Z0-9\s\-_]+$/,
+    // Must match voyager-pwa's allowedChars pattern (source of truth) so profile
+    // names created on the web (e.g. "Anniversary Trip (2024)") remain valid here.
+    PATTERN: /^[a-zA-Z0-9\s\-_.,&()]+$/,
   },
   BUDGET: {
     MIN: 0,

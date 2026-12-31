@@ -1404,7 +1404,7 @@ describe('useUsageTracking', () => {
         username: 'premiumuser',
         email: 'premium@example.com',
         subscriptionType: 'premium',
-        subscriptionEndDate: { toDate: () => new Date('2026-12-31') },
+        subscriptionEndDate: { toDate: () => new Date(Date.now() + 365 * 24 * 60 * 60 * 1000) },
         dailyUsage: {
           date: getYesterdayString(),
           viewCount: 10,

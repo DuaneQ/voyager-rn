@@ -190,6 +190,19 @@ describe('LandingPage.web', () => {
       expect(screen.getByText('Cookie Policy')).toBeInTheDocument();
     });
 
+    it('provides a public account deletion request section and footer link', () => {
+      renderComponent();
+
+      expect(screen.getByRole('heading', { name: 'Request account deletion' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'support@travalpass.com' }))
+        .toHaveAttribute(
+          'href',
+          'mailto:support@travalpass.com?subject=TravalPass%20Account%20Deletion%20Request'
+        );
+      expect(screen.getByRole('link', { name: 'Account deletion' }))
+        .toHaveAttribute('href', '#account-deletion');
+    });
+
     it('renders promo video', () => {
       renderComponent();
       expect(screen.getByLabelText(/TravalPass matching demo video/i)).toBeInTheDocument();
